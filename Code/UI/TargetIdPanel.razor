@@ -17,6 +17,13 @@
 		@if ( !Minimal )
 		{
 			<label class="health" style="color: @HealthColor.Rgba">@Lang.TryTranslation( HealthKey )</label>
+
+			@* The scoreboard tag this player put on the target (ent.sb_tag). *@
+			var tag = Game.ActiveScene.GetSystem<TTT.UI.Scoreboard.PlayerTags>()?.Get( Target );
+			@if ( tag is not null )
+			{
+				<label class="tag" style="color: @tag.Color.Rgba">@Lang.TryTranslation( tag.Key )</label>
+			}
 		}
 	}
 </root>
@@ -97,6 +104,6 @@
 		if ( !Target.IsValid() )
 			return 0;
 
-		return HashCode.Combine( Target, TargetName, HealthKey, Minimal );
+		return HashCode.Combine( Target, TargetName, HealthKey, Minimal, Game.ActiveScene.GetSystem<TTT.UI.Scoreboard.PlayerTags>()?.Get( Target ) );
 	}
 }

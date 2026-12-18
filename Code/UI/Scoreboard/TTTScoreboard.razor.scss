@@ -1,0 +1,151 @@
+@import "../TTTStyle.scss";
+
+// vgui/sb_main.lua: max( ScrW() * 0.6, 640 ) wide, centred, at most 72px from the top. The logo sticks out above the
+// panel; the panel itself starts y_logo_off (72) lower. Font sizes are 0.8 of GMod's (see TTTStyle.scss):
+// "treb_small" 14 -> 11, "cool_small" 20 -> 16, "cool_large" 24 -> 19. coolvetica isn't ours to ship, so DejaVu Sans stands in.
+TTTScoreboard {
+	position: absolute;
+	top: 72px;
+	left: 20%;
+	width: 60%;
+	min-width: 640px;
+	flex-direction: column;
+	display: none;
+	pointer-events: all;
+
+	&.open { display: flex; }
+
+	// surface.DrawTexturedRect( 5, 0, 256, 256 ) over the panel background. Its lower part is transparent.
+	.logo {
+		position: absolute;
+		left: 5px;
+		top: 0px;
+		width: 256px;
+		height: 256px;
+		background-image: url("ui/ttt/score_logo.png");
+		background-size: 100%;
+		z-index: 10;
+	}
+
+	// The panel: draw.RoundedBox( 8, 0, y_logo_off, w, h - y_logo_off, colors.bg )
+	.body {
+		position: relative;
+		margin-top: 72px;
+		border-radius: 8px;
+		background-color: rgba(30, 30, 30, 0.92);
+		padding-top: 109px;
+		padding-bottom: 1px;
+		flex-direction: column;
+	}
+
+	// Server name bar: RoundedBox( 8, 0, y_logo_off + 25, w, 32, colors.bar )
+	.bar {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 25px;
+		height: 32px;
+		border-radius: 8px;
+		background-color: rgb(220, 180, 0);
+	}
+
+	.hostdesc {
+		position: absolute;
+		right: 8px;
+		top: 5px;
+		font-size: 16px;
+	}
+
+	.hostname {
+		position: absolute;
+		right: 8px;
+		top: 27px;
+		height: 32px;
+		align-items: center;
+		font-size: 19px;
+		color: black;
+	}
+
+	.mapchange {
+		position: absolute;
+		right: 8px;
+		top: 60px;
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	// Column headers sit on y_logo_off + 90, centred on each column.
+	.headers {
+		position: absolute;
+		left: 8px;
+		right: 8px;
+		top: 90px;
+		height: 16px;
+	}
+
+	.column, .sortheader {
+		position: absolute;
+		font-size: 11px;
+		font-weight: 700;
+		justify-content: center;
+		text-align: center;
+		cursor: pointer;
+
+		&.sorted { color: rgb(175, 175, 175); }
+	}
+
+	.column { width: 50px; }
+
+	.sortheader {
+		top: 90px;
+		width: 70px;
+		cursor: default;
+
+		&.clickable { cursor: pointer; }
+	}
+
+	// TTTPlayerFrame: at (8, y_logo_off + 109), scrolling when the panel would pass 95% of the screen height.
+	.frame {
+		margin: 0px 8px 4px 8px;
+		flex-direction: column;
+		gap: 5px;
+		max-height: 760px; // ScrH() * 0.95 - 72 - 110 at 1080
+		overflow-y: scroll;
+	}
+
+	// vgui/sb_team.lua: TTTScoreGroup. 30 + (row + 1) per row.
+	.group {
+		position: relative;
+		flex-direction: column;
+		flex-shrink: 0;
+		border-radius: 8px;
+		background-color: rgba(20, 20, 20, 0.588);
+		padding-top: 24px;
+		padding-bottom: 6px;
+		gap: 1px;
+	}
+
+	.column-shade {
+		position: absolute;
+		top: 0px;
+		bottom: 0px;
+		width: 50px;
+		background-color: rgba(0, 0, 0, 0.314);
+	}
+
+	.group-header {
+		position: absolute;
+		left: 0px;
+		top: 0px;
+		height: 20px;
+		border-radius: 8px;
+		padding: 0px 14px 0px 10px;
+		align-items: center;
+
+		label {
+			font-size: 11px;
+			font-weight: 700;
+			text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.784);
+		}
+	}
+}

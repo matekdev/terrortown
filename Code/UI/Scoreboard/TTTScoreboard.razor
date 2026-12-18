@@ -1,0 +1,231 @@
+@using Sandbox.UI
+@using TTT.Gamemode
+@using TTT.Language
+@using TTT.Player
+@namespace TTT.UI.Scoreboard
+@inherits Panel
+
+@*
+	cl_scoreboard.lua and vgui/sb_main.lua: the TTTScoreboard panel, shown while the scoreboard key is held.
+*@
+
+<root class="@( IsOpen ? "open" : "" )">
+	@if ( IsOpen )
+	{
+		@* vgui/ttt/score_logo, shipped with Facepunch's permission (see README, Licensing). *@
+		<div class="logo"></div>
+
+		<div class="body">
+			<div class="bar"></div>
+			<label class="hostdesc">@Lang.TryTranslation( "sb_playing" )</label>
+			<label class="hostname">@HostName</label>
+			<label class="mapchange">@MapChangeText</label>
+
+			<div class="headers">
+				@for ( var i = 0; i < Columns.Count; i++ )
+				{
+					var column = Columns[i];
+					if ( !column.Show )
+						continue;
+
+					<label class="column @( Sorting == column.Id ? "sorted" : "" )" style="right: @( COLUMN_WIDTH * (i + 1) - COLUMN_WIDTH / 2 )px"
+						   onclick="@( () => SortBy( column.Id ) )">@Lang.TryTranslation( column.LabelKey )</label>
+				}
+			</div>
+
+			@* AddFakeColumn: sort headers spaced 70 apart after the logo. *@
+			<label class="sortheader" style="left: @SortHeaderLeft( 0 )px">@Lang.TryTranslation( "sb_sortby" )</label>
+			<label class="sortheader clickable @( Sorting == "name" ? "sorted" : "" )" style="left: @SortHeaderLeft( 1 )px"
+				   onclick="@( () => SortBy( "name" ) )">@Lang.TryTranslation( "equip_spec_name" )</label>
+			<label class="sortheader clickable @( Sorting == "role" ? "sorted" : "" )" style="left: @SortHeaderLeft( 2 )px"
+				   onclick="@( () => SortBy( "role" ) )">@Lang.TryTranslation( "col_role" )</label>
+
+			<div class="frame">
+				@foreach ( var group in Groups )
+				{
+					var players = PlayersIn( group.Group );
+					if ( players.Count == 0 )
+						continue;
+
+					<div class="group">
+						@* Column darkening, odd-numbered columns (Ping, Score). *@
+						@for ( var i = 0; i < Columns.Count; i += 2 )
+						{
+							<div class="column-shade" style="right: @( COLUMN_WIDTH * (i + 1) - COLUMN_WIDTH / 2 )px"></div>
+						}
+
+						<div class="group-header" style="background-color: @group.Color.Rgba">
+							<label>@( Lang.TryTranslation( group.NameKey ) ) (@players.Count)</label>
+						</div>
+
+						@for ( var i = 0; i < players.Count; i++ )
+						{
+							<TTTScorePlayerRow Player="@players[i]" Group="@group.Group" Columns="@Columns" Odd="@( i % 2 == 0 )"></TTTScorePlayerRow>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	/// <summary>
+	/// sb_main.lua: AddColumn's default width.
+	/// </summary>
+	public const int COLUMN_WIDTH = 50;
+
+	/// <summary>
+	/// sb_main.lua: <c>cx = 256 + 8</c>, then each sort header 70 further.
+	/// </summary>
+	const int SORT_HEADER_START = 264;
+	const int SORT_HEADER_WIDTH = 70;
+
+	/// <summary>
+	/// Column to sort by: name, role, karma, score, deaths or ping. Client setting, anyone.
+	/// </summary>
+	[ConVar( "ttt_scoreboard_sorting", ConVarFlags.Saved )]
+	public static string Sorting { get; set; } = "name";
+
+	/// <summary>
+	/// Sort ascending. Client setting, anyone.
+	/// </summary>
+	[ConVar( "ttt_scoreboard_ascending", ConVarFlags.Saved )]
+	public static bool Ascending { get; set; } = true;
+
+	/// <summary>
+	/// A score column. sb_main.lua and sb_row.lua add Ping, Deaths, Score and Karma, right to left.
+	/// </summary>
+	public sealed record Column( string Id, string LabelKey, Func<TTTPlayer, string> Value, bool Show = true );
+
+	/// <summary>
+	/// A player group. Detective mode adds Missing In Action and Confirmed Dead.
+	/// </summary>
+	public sealed record GroupInfo( ScoreGroup Group, string NameKey, Color Color );
+
+	public bool IsOpen { get; private set; }
+
+	/// <summary>
+	/// Karma isn't ported yet, so its column stays hidden, as GMod hides it with karma off.
+	/// </summary>
+	public List<Column> Columns => new()
+	{
+		new Column( "ping", "sb_ping", p => ((int)(p.Network.Owner?.Ping ?? 0f)).ToString() ),
+		new Column( "deaths", "sb_deaths", p => p.Deaths.ToString() ),
+		new Column( "score", "sb_score", p => p.Frags.ToString() ),
+		new Column( "karma", "sb_karma", p => "1000", Show: false ),
+	};
+
+	/// <summary>
+	/// The groups in GROUP_* order. Missing In Action and Confirmed Dead only exist in detective mode, which
+	/// needs roles.
+	/// </summary>
+	List<GroupInfo> Groups => new()
+	{
+		new GroupInfo( ScoreGroup.Terror, "terrorists", new Color32( 0, 200, 0, 100 ) ),
+		new GroupInfo( ScoreGroup.Spec, "spectators", new Color32( 200, 200, 0, 100 ) ),
+	};
+
+	string HostName => string.IsNullOrEmpty( Networking.ServerName ) ? "TTT" : Networking.ServerName;
+
+	TTTRound Round => TTTRound.Find( Game.ActiveScene );
+
+	/// <summary>
+	/// sb_main.lua: UntilMapChange, "Map changes in {num} rounds or in {time}".
+	/// </summary>
+	string MapChangeText
+	{
+		get
+		{
+			var rounds = Math.Max( 0, Round.IsValid() ? Round.RoundsLeft : 6 );
+			var seconds = (int)MathF.Max( 0f, TTTRound.TimeLimitMinutes * 60f - Time.Now );
+			var time = $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
+			return Lang.GetParamTranslation( "sb_mapchange", new() { ["num"] = rounds, ["time"] = time } );
+		}
+	}
+
+	static int SortHeaderLeft( int index ) => SORT_HEADER_START + SORT_HEADER_WIDTH * (index + 1) - SORT_HEADER_WIDTH / 2;
+
+	/// <summary>
+	/// sb_main.lua: ScoreGroup. Without detective mode it's terrorists and spectators; a dead player counts as a
+	/// spectator, as GMod moves the dead to the spectator team.
+	/// </summary>
+	public static ScoreGroup GroupOf( TTTPlayer player ) => player.IsAlive ? ScoreGroup.Terror : ScoreGroup.Spec;
+
+	List<TTTPlayer> PlayersIn( ScoreGroup group )
+	{
+		var players = new List<TTTPlayer>();
+		foreach ( var player in Game.ActiveScene.GetAllComponents<TTTPlayer>() )
+		{
+			if ( GroupOf( player ) == group )
+				players.Add( player );
+		}
+
+		players.Sort( Compare );
+		return players;
+	}
+
+	/// <summary>
+	/// sb_team.lua: UpdateSortCache with sb_main.lua's sboard_sort. Ties sort by name.
+	/// </summary>
+	static int Compare( TTTPlayer a, TTTPlayer b )
+	{
+		var comp = Sorting switch
+		{
+			"ping" => (a.Network.Owner?.Ping ?? 0f).CompareTo( b.Network.Owner?.Ping ?? 0f ),
+			"deaths" => a.Deaths.CompareTo( b.Deaths ),
+			"score" => a.Frags.CompareTo( b.Frags ),
+			// Reversed on purpose: "otherwise the default ascending order puts boring innocents first". No roles yet.
+			"role" => 0,
+			"karma" => 0,
+			_ => 0,
+		};
+
+		if ( comp == 0 )
+			comp = string.Compare( a.Nick, b.Nick, StringComparison.OrdinalIgnoreCase );
+
+		return Ascending ? comp : -comp;
+	}
+
+	/// <summary>
+	/// sb_main.lua: sort_header_handler. Clicking the sorted column flips the order.
+	/// </summary>
+	void SortBy( string id )
+	{
+		if ( Sorting == id )
+		{
+			Ascending = !Ascending;
+		}
+		else
+		{
+			Sorting = id;
+			Ascending = true;
+		}
+
+		StateHasChanged();
+	}
+
+	bool _shownByCode;
+
+	/// <summary>
+	/// <c>GM:ScoreboardShow</c> from code: keep it open until <see cref="Hide"/>.
+	/// </summary>
+	public void Show() => _shownByCode = true;
+
+	/// <summary>
+	/// <c>GM:ScoreboardHide</c> from code.
+	/// </summary>
+	public void Hide() => _shownByCode = false;
+
+	public override void Tick()
+	{
+		// +showscores: open while held.
+		IsOpen = _shownByCode || Input.Down( "score" );
+	}
+
+	/// <summary>
+	/// sb_main.lua: StartUpdateTimer refreshes every 0.3 seconds while open.
+	/// </summary>
+	protected override int BuildHash() => IsOpen ? HashCode.Combine( (int)(Time.Now / 0.3f), Sorting, Ascending ) : 0;
+}

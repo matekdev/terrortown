@@ -34,6 +34,18 @@ public sealed class TTTRound : Component
 	[Sync( SyncFlags.FromHost )] public bool IsHaste { get; set; }
 
 	/// <summary>
+	/// <c>GetGlobalInt( "ttt_rounds_left" )</c>: rounds until the map changes. Counts down from
+	/// <c>ttt_round_limit</c> once the round loop is ported.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )] public int RoundsLeft { get; set; } = 6;
+
+	/// <summary>
+	/// The map changes after this many minutes of map time. Server setting, replicated; host only.
+	/// </summary>
+	[ConVar( "ttt_time_limit_minutes", ConVarFlags.Replicated )]
+	public static int TimeLimitMinutes { get; set; } = 75;
+
+	/// <summary>
 	/// Seconds left in the current phase, never negative.
 	/// </summary>
 	public float TimeLeft => MathF.Max( 0f, RoundEnd - Time.Now );

@@ -1,0 +1,76 @@
+@import "../TTTStyle.scss";
+
+// vgui/sb_row.lua: SB_ROW_HEIGHT 24, avatar 24x24, nick at 34, columns centred 50 apart from the right, the tag 90
+// left of the last column.
+TTTScorePlayerRow {
+	position: relative;
+	flex-direction: column;
+	flex-shrink: 0;
+
+	&.odd .line { background-color: rgba(75, 75, 75, 0.392); }
+
+	.line {
+		position: relative;
+		height: 24px;
+		align-items: center;
+		cursor: pointer;
+	}
+
+	.local-pulse {
+		position: absolute;
+		left: 0px;
+		top: 0px;
+		right: 0px;
+		bottom: 0px;
+		background-color: rgb(200, 200, 200);
+	}
+
+	.avatar {
+		width: 24px;
+		height: 24px;
+		flex-shrink: 0;
+	}
+
+	label {
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	.nick {
+		position: absolute;
+		left: 34px;
+	}
+
+	.column {
+		position: absolute;
+		width: 50px;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.tag {
+		position: absolute;
+		right: 240px;
+		width: 100px;
+		justify-content: center;
+		text-align: center;
+	}
+
+	// vgui/sb_info.lua: TTTScorePlayerInfoTags, 30 tall at (5, row height + 5), buttons from x = 250, 10 apart.
+	.tags {
+		height: 30px;
+		margin-top: 5px;
+		padding-left: 255px;
+		gap: 10px;
+	}
+
+	.tag-button {
+		height: 23px;
+		padding: 0px 5px;
+		align-items: center;
+		cursor: pointer;
+		border: 1px solid transparent;
+
+		&.selected { border-color: rgb(255, 200, 0); }
+	}
+}

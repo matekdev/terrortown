@@ -94,9 +94,19 @@ Licensing
 =========
 The code and docs in this repo are released under the [MIT License](LICENSE).
 
-That covers this port only. The original GMod TTT source, art and sounds are not
-included in this repo and are not covered by this license. Weapon models and
-sounds come from Facepunch's s&box content and are referenced, not copied.
+That covers this port only. The original GMod TTT source is not included in this
+repo and is not covered by this license. Weapon models and sounds come from
+Facepunch's s&box content and are referenced, not copied.
+
+Not covered by the MIT License:
+
+* **Original GMod TTT art**, included with permission from Facepunch. It stays
+  under its original terms: you may not reuse it outside this project under
+  the MIT License.
+  * `Assets/ui/ttt/score_logo.png`: the scoreboard logo, converted from
+    `materials/vgui/ttt/score_logo.vtf`
+* **DejaVu Sans** (`Assets/fonts/`), under its own free license,
+  `Assets/fonts/DejaVuSans-LICENSE.txt`.
 
 
 Credits

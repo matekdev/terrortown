@@ -78,7 +78,7 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/cl_popups.lua` | 135 | client | | todo |
 | `gamemode/cl_radar.lua` | 314 | client | | todo |
 | `gamemode/cl_radio.lua` | 89 | client | | todo |
-| `gamemode/cl_scoreboard.lua` | 55 | client | | todo |
+| `gamemode/cl_scoreboard.lua` | 55 | client | `UI/Scoreboard/TTTScoreboard.razor` | wip |
 | `gamemode/cl_scoring.lua` | 621 | client | | todo |
 | `gamemode/cl_scoring_events.lua` | 252 | client | | todo |
 | `gamemode/cl_search.lua` | 497 | client | | todo |
@@ -111,7 +111,7 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/weaponry.lua` | 516 | server | `Player/TTTInventory.cs` | wip: pickup rules, DropActiveWeapon |
 | `gamemode/weaponry_shd.lua` | 31 | shared | | todo |
 | `gamemode/lang/*.lua` | | client | `Localization/en/ttt.json` | wip: keys added as they are used |
-| `gamemode/vgui/*.lua` | | client | | todo |
+| `gamemode/vgui/*.lua` | | client | `UI/Scoreboard/` | wip: sb_main, sb_team, sb_row, sb_info tags done; search results card, voice mute and volume, right-click menu, MIA/confirmed groups and role row colours to come |
 
 ### Weapons
 
@@ -289,3 +289,6 @@ Record each intentional difference from GMod TTT: what, why, and where.
 | `chat_warn` and `chat_plain` language messages show in the message stack (warnings in red) | Chat isn't ported yet | `Code/Language/Lang.cs` |
 | The message stack slides at 120 px/s | GMod moves it 2px per frame, which depends on frame rate | `Code/UI/MessageStack.cs` |
 | Pickup history notices new weapons and reserve-ammo increases by watching the local inventory | No engine pickup hooks equivalent to `HUDWeaponPickedUp` / `HUDAmmoPickedUp` | `Code/UI/PickupHistory.cs` |
+| Scoreboard uses DejaVu Sans for coolvetica | coolvetica isn't ours to ship. The original logo ships with Facepunch's permission (README, Licensing) | `Code/UI/Scoreboard/TTTScoreboard.razor` |
+| Scoreboard Karma column is hidden and Score stays 0 | Karma and round scoring aren't ported yet | `Code/UI/Scoreboard/TTTScoreboard.razor` |
+| A dead player is listed under Spectators | Stands in for GMod moving the dead to the spectator team until spectating is ported | `Code/UI/Scoreboard/TTTScoreboard.razor` |

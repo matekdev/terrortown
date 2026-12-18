@@ -23,4 +23,11 @@ TargetIdPanel {
 		font-size: 13px;
 		font-weight: 700;
 	}
+
+	// "TargetIDSmall": GMod's Trebuchet MS 20, weight 900; lines 5px apart.
+	.tag {
+		font-size: 16px;
+		font-weight: 700;
+		margin-top: 5px;
+	}
 }

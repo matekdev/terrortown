@@ -26,6 +26,7 @@ names, same feel. Differences come from the engine, not from taste.
 - Port the *design*, not Lua idioms. GMod's `NWVar`s, `net.*` messages, `timer.Simple` and global tables become
   components, RPCs, `TimeUntil` and services (see the mapping table in `docs/porting.md`).
 - Don't copy original art, sounds or models into `Assets/` without the user's say-so. Their licensing is separate.
+  Anything shipped with permission is listed under Licensing in `README.md`, outside the MIT License.
 
 ## Working with s&box
 

@@ -46,6 +46,22 @@ public sealed class TTTPlayer : Component, Component.IDamageable
 
 	public bool IsAlive => Health > 0f;
 
+	/// <summary>
+	/// <c>ply:Frags()</c>: the scoreboard's Score column. TTT awards it at round end (scoring.lua), which isn't
+	/// ported yet.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )] public int Frags { get; set; }
+
+	/// <summary>
+	/// <c>ply:Deaths()</c>.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )] public int Deaths { get; set; }
+
+	/// <summary>
+	/// <c>ply:Nick()</c>.
+	/// </summary>
+	public string Nick => Network.Owner?.DisplayName ?? GameObject.Name;
+
 	protected override void OnStart()
 	{
 		ApplyMovement();
@@ -106,6 +122,8 @@ public sealed class TTTPlayer : Component, Component.IDamageable
 
 	void Die( in DamageInfo damage )
 	{
+		Deaths++;
+
 		var attacker = damage.Attacker.IsValid() ? damage.Attacker.Name : "the world";
 		Log.Info( $"{GameObject.Name} was killed by {attacker}" );
 

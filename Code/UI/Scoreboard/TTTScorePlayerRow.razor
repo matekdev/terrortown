@@ -1,0 +1,109 @@
+@using Sandbox.UI
+@using TTT.Language
+@using TTT.Player
+@namespace TTT.UI.Scoreboard
+@inherits Panel
+
+@*
+	vgui/sb_row.lua: TTTScorePlayerRow. Click a living player to open their tag buttons (vgui/sb_info.lua,
+	TTTScorePlayerInfoTags).
+*@
+
+<root class="@( Odd ? "odd" : "" ) @( IsOpen ? "is-open" : "" )">
+	<div class="line" onclick="@ToggleOpen">
+		@if ( IsLocal )
+		{
+			<div class="local-pulse" style="opacity: @LocalPulse"></div>
+		}
+
+		<img class="avatar" src="avatar:@SteamId" />
+		<label class="nick">@Player.Nick</label>
+
+		@if ( Tag is not null )
+		{
+			<label class="tag" style="color: @Tag.Color.Rgba">@Lang.TryTranslation( Tag.Key )</label>
+		}
+
+		@for ( var i = 0; i < Columns.Count; i++ )
+		{
+			var column = Columns[i];
+			if ( !column.Show )
+				continue;
+
+			<label class="column" style="right: @( TTTScoreboard.COLUMN_WIDTH * (i + 1) - TTTScoreboard.COLUMN_WIDTH / 2 )px">@column.Value( Player )</label>
+		}
+	</div>
+
+	@if ( IsOpen )
+	{
+		<div class="tags">
+			@foreach ( var tag in ScoreTag.All )
+			{
+				<label class="tag-button @( tag == Tag ? "selected" : "" )" style="color: @tag.Color.Rgba"
+					   onclick="@( () => SetTag( tag ) )" onrightclick="@( () => SetTag( null ) )">@Lang.TryTranslation( tag.Key )</label>
+			}
+		</div>
+	}
+</root>
+
+@code
+{
+	public TTTPlayer Player { get; set; }
+
+	public ScoreGroup Group { get; set; }
+
+	public List<TTTScoreboard.Column> Columns { get; set; }
+
+	/// <summary>
+	/// Odd rows (1st, 3rd, ...) get the lighter background.
+	/// </summary>
+	public bool Odd { get; set; }
+
+	bool IsOpen { get; set; }
+
+	bool IsLocal => Player.IsValid() && !Player.IsProxy && Player.Network.Owner == Connection.Local;
+
+	ulong SteamId => Player.Network.Owner is { } owner ? (ulong)owner.SteamId : 0;
+
+	PlayerTags Tags => Game.ActiveScene.GetSystem<PlayerTags>();
+
+	/// <summary>
+	/// sb_row.lua: tags only show for players in the terrorist group.
+	/// </summary>
+	ScoreTag Tag => Group == ScoreGroup.Terror && Tags is not null ? Tags.Get( Player ) : null;
+
+	/// <summary>
+	/// sb_row.lua: the local player's row pulses, alpha clamp( sin( RealTime() * 2 ) * 50, 0, 100 ).
+	/// </summary>
+	float LocalPulse => Math.Clamp( MathF.Sin( RealTime.Now * 2f ) * 50f, 0f, 100f ) / 255f;
+
+	/// <summary>
+	/// sb_row.lua: SetPlayer only gives living players other than yourself a tag card.
+	/// </summary>
+	void ToggleOpen()
+	{
+		if ( Group != ScoreGroup.Terror || IsLocal )
+			return;
+
+		IsOpen = !IsOpen;
+		StateHasChanged();
+	}
+
+	/// <summary>
+	/// sb_info.lua: TagButton DoClick toggles the tag, DoRightClick clears it; both close the card.
+	/// </summary>
+	void SetTag( ScoreTag tag )
+	{
+		Tags?.Set( Player, tag is not null && tag == Tag ? null : tag );
+		IsOpen = false;
+		StateHasChanged();
+	}
+
+	protected override int BuildHash()
+	{
+		if ( !Player.IsValid() )
+			return 0;
+
+		return HashCode.Combine( Player, Player.Nick, Tag, IsOpen, IsLocal ? (int)(RealTime.Now * 20f) : 0, Odd );
+	}
+}
