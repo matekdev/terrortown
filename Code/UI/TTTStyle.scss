@@ -3,6 +3,9 @@
 // GAMEMODE_DEFAULT_UI_FONT is Tahoma, which can't be shipped. DejaVu Sans is the font GMod falls back to on Linux.
 $ttt-font: "DejaVu Sans";
 
+// GMod font sizes are the full line height; CSS font-size is the em. Tahoma's line is about 1.2 em and DejaVu Sans
+// runs a little wider, so each CSS size here is 0.8 of the GMod size its comment names.
+
 // cl_hud.lua: margin
 $hud-margin: 10px;
 

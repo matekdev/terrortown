@@ -70,11 +70,11 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/cl_equip.lua` | 669 | client | | todo |
 | `gamemode/cl_help.lua` | 292 | client | | todo |
 | `gamemode/cl_hud.lua` | 368 | client | `UI/TTTHud.razor`, `UI/InfoPanel.razor` | wip: InfoPaint done; spectator HUD, punch-o-meter, haste timer to come |
-| `gamemode/cl_hudpickup.lua` | 193 | client | | todo |
+| `gamemode/cl_hudpickup.lua` | 193 | client | `UI/PickupHistory.cs`, `UI/PickupHistoryPanel.razor` | wip: tip colour waits for roles |
 | `gamemode/cl_init.lua` | 407 | client | | todo |
 | `gamemode/cl_keys.lua` | 125 | client | `Player/TTTWeaponSwitch.cs`, `Player/TTTInventory.cs` | wip: slots, wheel, attack-confirm, drop |
-| `gamemode/cl_lang.lua` | 401 | client | `Language/Lang.cs` | wip: TryTranslation, GetParamTranslation |
-| `gamemode/cl_msgstack.lua` | 235 | client | | todo |
+| `gamemode/cl_lang.lua` | 401 | client | `Language/Lang.cs` | wip: translations, message styles; no language switching or name params yet |
+| `gamemode/cl_msgstack.lua` | 235 | client | `UI/MessageStack.cs`, `UI/MessageStackPanel.razor` | wip: no sound cue (`ttt_cl_msg_soundcue`) |
 | `gamemode/cl_popups.lua` | 135 | client | | todo |
 | `gamemode/cl_radar.lua` | 314 | client | | todo |
 | `gamemode/cl_radio.lua` | 89 | client | | todo |
@@ -82,7 +82,7 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/cl_scoring.lua` | 621 | client | | todo |
 | `gamemode/cl_scoring_events.lua` | 252 | client | | todo |
 | `gamemode/cl_search.lua` | 497 | client | | todo |
-| `gamemode/cl_targetid.lua` | 357 | client | | todo |
+| `gamemode/cl_targetid.lua` | 357 | client | `UI/TargetIdPanel.razor` | wip: name and health; karma, corpses, disguise, role rings and tags to come |
 | `gamemode/cl_tbuttons.lua` | 157 | client | | todo |
 | `gamemode/cl_tips.lua` | 281 | client | | todo |
 | `gamemode/cl_transfer.lua` | 62 | client | | todo |
@@ -96,7 +96,7 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/gamemsg.lua` | 383 | server | | todo |
 | `gamemode/init.lua` | 960 | server | `Gamemode/TTTRound.cs` | wip: round state for the HUD only, no round loop |
 | `gamemode/karma.lua` | 372 | server | | todo |
-| `gamemode/lang_shd.lua` | 131 | shared | | todo |
+| `gamemode/lang_shd.lua` | 131 | shared | `Language/Lang.cs` | wip: `LANG.Msg` to all or one player; role filters wait for roles |
 | `gamemode/player.lua` | 1145 | server | `Player/TTTPlayer.cs` | wip: damage scaling, death drop; respawn is a stub |
 | `gamemode/player_ext.lua` | 356 | server | | todo |
 | `gamemode/player_ext_shd.lua` | 246 | shared | | todo |
@@ -221,7 +221,7 @@ Proposed mapping; confirm each one when the weapon is ported.
 | TTT weapon | Facepunch model | Notes |
 |---|---|---|
 | `weapon_zm_improvised` (crowbar) | `crowbar` | |
-| `weapon_zm_pistol` (pistol) | `usp` | Viewmodel from cloud `facepunch.v_usp` (the content addon one has no animgraph) with cloud `facepunch.v_first_person_arms_human`. Known issue: fingers deform into claws |
+| `weapon_zm_pistol` (pistol) | `usp` | Viewmodel from cloud `facepunch.v_usp` (the content addon one has no animgraph) with cloud `facepunch.v_first_person_arms_human`. Needs the camera near plane at 1 (the scene default of 10 clips the hands) |
 | `weapon_ttt_glock` | `1911` | |
 | `weapon_zm_revolver` (deagle) | `magnum` | |
 | `weapon_zm_mac10` | `mp5` | |
@@ -286,3 +286,6 @@ Record each intentional difference from GMod TTT: what, why, and where.
 | A dropped weapon only fails for lack of room when the world is in the way; anything with a rigidbody counts as not-world | Source's `HitWorld` has no direct equivalent | `Player/TTTInventory.cs` |
 | Weapon stats are `[Property]` values on the weapon prefab, not a separate `GameResource` | Proof of concept; the concept map's resource design is still open | `Assets/weapons/` |
 | Dying respawns at once | Stub until rounds and spectating are ported | `Player/TTTPlayer.cs` |
+| `chat_warn` and `chat_plain` language messages show in the message stack (warnings in red) | Chat isn't ported yet | `Code/Language/Lang.cs` |
+| The message stack slides at 120 px/s | GMod moves it 2px per frame, which depends on frame rate | `Code/UI/MessageStack.cs` |
+| Pickup history notices new weapons and reserve-ammo increases by watching the local inventory | No engine pickup hooks equivalent to `HUDWeaponPickedUp` / `HUDAmmoPickedUp` | `Code/UI/PickupHistory.cs` |

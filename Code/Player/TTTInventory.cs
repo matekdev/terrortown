@@ -1,3 +1,4 @@
+using TTT.Language;
 using TTT.Weapons;
 
 namespace TTT.Player;
@@ -142,7 +143,7 @@ public sealed class TTTInventory : BaseInventoryComponent
 
 		if ( !HasRoomToDrop( player ) )
 		{
-			NotifyNoRoomToDrop();
+			Lang.Msg( Network.Owner, "drop_no_room" );
 			return;
 		}
 
@@ -170,13 +171,6 @@ public sealed class TTTInventory : BaseInventoryComponent
 
 	[Rpc.Host( NetFlags.OwnerOnly | NetFlags.Reliable )]
 	void HostDropActiveWeapon() => DropActiveWeapon();
-
-	[Rpc.Owner( NetFlags.HostOnly | NetFlags.Reliable )]
-	void NotifyNoRoomToDrop()
-	{
-		// lang/english.lua: drop_no_room. Shown in the message stack once cl_msgstack.lua and LANG are ported.
-		Log.Info( "You have no room here to drop your weapon!" );
-	}
 
 	/// <summary>
 	/// player.lua: <c>GM:DoPlayerDeath</c> drops every weapon, dampened so it lands by the body. Weapons that

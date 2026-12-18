@@ -1,0 +1,26 @@
+@import "TTTStyle.scss";
+
+// cl_targetid.lua: text centred on the screen's x, starting 30px below its centre. Each line has a 1px black shadow.
+TargetIdPanel {
+	position: absolute;
+	left: 0px;
+	right: 0px;
+	top: 50%;
+	margin-top: 30px;
+	flex-direction: column;
+	align-items: center;
+	text-shadow: 1px 1px 0px black;
+
+	// "TargetID": GMod's Trebuchet MS 24, weight 900.
+	.name {
+		font-size: 19px;
+		font-weight: 900;
+		margin-bottom: 4px;
+	}
+
+	// "TargetIDSmall2": size 16, weight 1000.
+	.health {
+		font-size: 13px;
+		font-weight: 700;
+	}
+}

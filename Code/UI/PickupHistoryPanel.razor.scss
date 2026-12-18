@@ -1,0 +1,59 @@
+@import "TTTStyle.scss";
+
+// cl_hudpickup.lua. Rows are as wide as the widest one (PickupHistoryWide eases towards it, starting at 300), 20px
+// from the right edge, and the block centres on 3/8 of the screen height: PickupHistoryTop eases to
+// (ScrH() * 0.75 - tall) / 2. Each row is the font height + 8 tall, rows (height + 16) apart.
+PickupHistoryPanel {
+	position: absolute;
+	right: 11px; // ScrW() - wide - 20, minus 4 for the bar's left padding, plus 9 for its extra width
+	top: 37.5%;
+	transform: translateY(-50%);
+	min-width: 309px;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+
+	.row {
+		position: relative;
+		height: 22px; // "DefaultBold" height 14 + 8
+		flex-shrink: 0;
+		padding-left: 26px; // text at v.x + height + 8
+		padding-right: 21px; // amount right-aligned at v.x + wide
+		align-items: center;
+	}
+
+	// Colour tip: 8px rounded corner plus (height - 4).
+	.tip {
+		position: absolute;
+		left: 0px;
+		top: 0px;
+		width: 18px;
+		height: 100%;
+		border-radius: 8px 0px 0px 8px;
+	}
+
+	// 20 * colordelta grey (colordelta clamps to 0.6..0.7), alpha capped at 200.
+	.bg {
+		position: absolute;
+		left: 18px;
+		top: 0px;
+		right: 0px;
+		height: 100%;
+		border-radius: 0px 8px 8px 0px;
+		background-color: rgba(13, 13, 13, 0.784);
+	}
+
+	// "DefaultBold": size 13, weight 1000.
+	label {
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	.name {
+		flex-grow: 1;
+	}
+
+	.amount {
+		margin-left: 16px;
+	}
+}

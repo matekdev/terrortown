@@ -1,0 +1,102 @@
+@using Sandbox.UI
+@using TTT.Language
+@using TTT.Player
+@namespace TTT.UI
+@inherits Panel
+
+@*
+	cl_targetid.lua: GM:HUDDrawTargetID. Name and health status of the player under the crosshair, 30px below the
+	centre of the screen. Karma, corpses, disguises, role rings and the traitor and detective tags arrive with
+	those systems.
+*@
+
+<root>
+	@if ( Target.IsValid() )
+	{
+		<label class="name" style="color: @NameColor.Rgba">@TargetName</label>
+		@if ( !Minimal )
+		{
+			<label class="health" style="color: @HealthColor.Rgba">@Lang.TryTranslation( HealthKey )</label>
+		}
+	}
+</root>
+
+@code
+{
+	/// <summary>
+	/// Only a health-coloured name, no subtitles. Client setting, anyone.
+	/// </summary>
+	[ConVar( "ttt_minimal_targetid", ConVarFlags.Saved )]
+	public static bool Minimal { get; set; } = false;
+
+	public TTTPlayer Player { get; set; }
+
+	TTTPlayer Target { get; set; }
+
+	string TargetName => Target.Network.Owner?.DisplayName ?? Target.GameObject.Name;
+
+	string HealthKey => HealthToString( Target.Health, Target.MaxHealth, out _ );
+
+	Color HealthColor
+	{
+		get
+		{
+			HealthToString( Target.Health, Target.MaxHealth, out var color );
+			return color;
+		}
+	}
+
+	Color NameColor => Minimal ? HealthColor : Color.White;
+
+	/// <summary>
+	/// util.lua: <c>util.HealthToString</c>. The language key and colour for a health level.
+	/// </summary>
+	public static string HealthToString( float health, float maxHealth, out Color color )
+	{
+		if ( maxHealth <= 0f )
+			maxHealth = 100f;
+
+		if ( health > maxHealth * 0.9f ) { color = new Color32( 0, 255, 0 ); return "hp_healthy"; }
+		if ( health > maxHealth * 0.7f ) { color = new Color32( 170, 230, 10 ); return "hp_hurt"; }
+		if ( health > maxHealth * 0.45f ) { color = new Color32( 230, 215, 10 ); return "hp_wounded"; }
+		if ( health > maxHealth * 0.2f ) { color = new Color32( 255, 140, 0 ); return "hp_badwnd"; }
+
+		color = new Color32( 255, 0, 0 );
+		return "hp_death";
+	}
+
+	public override void Tick()
+	{
+		Target = FindTarget();
+	}
+
+	/// <summary>
+	/// A shot-mask trace from the eyes along the aim, ignoring the player.
+	/// </summary>
+	TTTPlayer FindTarget()
+	{
+		if ( !Player.IsValid() )
+			return null;
+
+		var eyes = Player.Controller.EyeTransform;
+		var tr = Player.Scene.Trace.Ray( eyes.Position, eyes.Position + eyes.Rotation.Forward * 56756f )
+			.IgnoreGameObjectHierarchy( Player.GameObject )
+			.WithoutTags( "trigger", "playerclip", "playercontroller" )
+			.UseHitboxes()
+			.Run();
+
+		if ( !tr.Hit || !tr.GameObject.IsValid() )
+			return null;
+
+		var target = tr.GameObject.Components.GetInAncestorsOrSelf<TTTPlayer>();
+		return target.IsValid() && target.IsAlive ? target : null;
+	}
+
+	protected override int BuildHash()
+	{
+		if ( !Target.IsValid() )
+			return 0;
+
+		return HashCode.Combine( Target, TargetName, HealthKey, Minimal );
+	}
+}

@@ -9,9 +9,15 @@
 *@
 
 <root>
+	@if ( LocalPlayer.IsValid() )
+	{
+		<TargetIdPanel Player="@LocalPlayer"></TargetIdPanel>
+	}
+	<MessageStackPanel></MessageStackPanel>
 	@if ( LocalPlayer.IsValid() && LocalPlayer.IsAlive )
 	{
 		<WeaponSwitchPanel Player="@LocalPlayer"></WeaponSwitchPanel>
+		<PickupHistoryPanel></PickupHistoryPanel>
 		<InfoPanel Player="@LocalPlayer"></InfoPanel>
 	}
 </root>

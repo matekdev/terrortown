@@ -1,0 +1,79 @@
+@using Sandbox.UI
+@namespace TTT.UI
+@inherits Panel
+
+@*
+	cl_msgstack.lua: MSTACK:Draw. 400 wide, 6px from the top-right corner.
+*@
+
+<root>
+	@if ( Stack is not null )
+	{
+		@foreach ( var item in Stack.Items )
+		{
+			if ( !item.IsVisible )
+				continue;
+
+			<div class="message"
+				 style="margin-top: @( MARGIN + item.MoveY )px; background-color: @Fade( item.Background, item.Alpha ); color: @Fade( item.TextColor, item.Alpha ); text-shadow: 1px 1px 0px @Fade( Color.Black, item.Alpha );">
+				<label>@item.Text</label>
+			</div>
+		}
+	}
+</root>
+
+@code
+{
+	const float MARGIN = 6f;
+
+	MessageStack Stack => Game.ActiveScene.IsValid() ? Game.ActiveScene.GetSystem<MessageStack>() : null;
+
+
+	/// <summary>
+	/// The colour with its alpha capped by the fade, as <c>math.Clamp( alpha, 0, a_max )</c>.
+	/// </summary>
+	static string Fade( Color color, float alpha ) => color.WithAlpha( MathF.Min( color.a, alpha ) ).Rgba;
+
+	public override void Tick()
+	{
+		var stack = Stack;
+		if ( stack is null )
+			return;
+
+		// A new message starts its own height above its place and slides down (item.move_y = -item.height).
+		// The height is only known once laid out; it is still fully transparent then. Children are the visible
+		// items, in order.
+		var index = 0;
+		foreach ( var item in stack.Items )
+		{
+			if ( !item.IsVisible )
+				continue;
+
+			var panel = index < ChildrenCount ? GetChild( index ) : null;
+			index++;
+
+			if ( item.Measured || panel is null )
+				continue;
+
+			var height = panel.Box.Rect.Height * panel.ScaleFromScreen;
+			if ( height <= 0f )
+				continue;
+
+			item.MoveY = -height;
+			item.Measured = true;
+		}
+	}
+
+	protected override int BuildHash()
+	{
+		var stack = Stack;
+		if ( stack is null || stack.Items.Count == 0 )
+			return 0;
+
+		var hash = stack.Items.Count;
+		foreach ( var item in stack.Items )
+			hash = HashCode.Combine( hash, item, item.IsVisible, item.MoveY, item.Alpha );
+
+		return hash;
+	}
+}

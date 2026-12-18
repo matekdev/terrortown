@@ -1,0 +1,46 @@
+@using Sandbox.UI
+@namespace TTT.UI
+@inherits Panel
+
+@*
+	cl_hudpickup.lua: GM:HUDDrawPickupHistory. Rows slide in from the right edge as they fade in and out.
+*@
+
+<root>
+	@if ( History is not null )
+	{
+		@foreach ( var item in History.Items )
+		{
+			if ( !item.IsVisible )
+				continue;
+
+			<div class="row" style="transform: translateX(@( (1f - item.Alpha) * 100f )%);">
+				<div class="tip" style="background-color: @item.Color.WithAlpha( item.Alpha ).Rgba"></div>
+				<div class="bg" style="opacity: @item.Alpha"></div>
+				<label class="name" style="color: @Color.White.WithAlpha( item.Alpha ).Rgba; text-shadow: 2px 2px 0px @Color.Black.WithAlpha( item.Alpha * 0.75f ).Rgba">@item.Name</label>
+				@if ( item.Amount is not null )
+				{
+					<label class="amount" style="color: @Color.White.WithAlpha( item.Alpha ).Rgba; text-shadow: 2px 2px 0px @Color.Black.WithAlpha( item.Alpha * 0.75f ).Rgba">@item.Amount</label>
+				}
+			</div>
+		}
+	}
+</root>
+
+@code
+{
+	PickupHistory History => Game.ActiveScene.IsValid() ? Game.ActiveScene.GetSystem<PickupHistory>() : null;
+
+	protected override int BuildHash()
+	{
+		var history = History;
+		if ( history is null || history.Items.Count == 0 )
+			return 0;
+
+		var hash = history.Items.Count;
+		foreach ( var item in history.Items )
+			hash = HashCode.Combine( hash, item, item.IsVisible, item.Alpha, item.Amount );
+
+		return hash;
+	}
+}

@@ -48,7 +48,7 @@ WeaponSwitchPanel {
 	// "Trebuchet22" at x + 4, with a 1px shadow.
 	.slot {
 		left: 7px;
-		font-size: 20px;
+		font-size: 16px;
 		font-weight: 700;
 		text-shadow: 1px 1px 0px black;
 	}
@@ -56,14 +56,14 @@ WeaponSwitchPanel {
 	// "TimeLeft" at x + 10 + height.
 	.name {
 		left: 34px;
-		font-size: 22px;
+		font-size: 18px;
 		font-weight: 800;
 	}
 
 	// Right-aligned at ScrW() - margin * 3.
 	.ammo {
 		right: 15px;
-		font-size: 22px;
+		font-size: 18px;
 		font-weight: 800;
 	}
 

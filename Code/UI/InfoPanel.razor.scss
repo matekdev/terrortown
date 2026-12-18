@@ -28,11 +28,13 @@ InfoPanel {
 	.role-text {
 		position: absolute;
 		left: 0px;
-		top: -2px;
+		top: 0px;
 		width: 166px;
+		height: 30px;
 		justify-content: center;
+		align-items: center;
 		text-align: center;
-		font-size: 28px;
+		font-size: 22px;
 		font-weight: 900;
 		@include shadowed-text;
 	}
@@ -42,7 +44,9 @@ InfoPanel {
 		position: absolute;
 		left: 180px;
 		top: 3px;
-		font-size: 24px;
+		height: 24px;
+		align-items: center;
+		font-size: 19px;
 		font-weight: 800;
 		@include shadowed-text;
 	}
@@ -52,7 +56,7 @@ InfoPanel {
 		position: absolute;
 		left: 175px;
 		top: -8px;
-		font-size: 13px;
+		font-size: 10px;
 		font-weight: 700;
 	}
 
@@ -85,8 +89,10 @@ InfoPanel {
 		.value {
 			position: absolute;
 			right: 20px;
-			top: -2px;
-			font-size: 24px;
+			top: 0px;
+			height: 25px;
+			align-items: center;
+			font-size: 19px;
 			font-weight: 700;
 			@include shadowed-text;
 		}

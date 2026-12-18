@@ -1,0 +1,30 @@
+@import "TTTStyle.scss";
+
+// cl_msgstack.lua: margin 6, msg_width 400, top_x = ScrW() - margin - msg_width, first item at top_y + margin.
+MessageStackPanel {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 400px;
+	flex-direction: column;
+
+	.message {
+		width: 400px;
+		flex-shrink: 0;
+		border-radius: 8px;
+		// (lines * text_height) + margin * (1 + lines): a 19px line per line of text plus 3px above and below.
+		padding: 3px 9px;
+		justify-content: center;
+
+		label {
+			// "DefaultBold": size 13, weight 1000. Wraps at msg_width - margin * 3.
+			font-size: 10px;
+			font-weight: 700;
+			line-height: 19px;
+			text-align: center;
+			white-space: normal;
+			width: 100%;
+			justify-content: center;
+		}
+	}
+}
