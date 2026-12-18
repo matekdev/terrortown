@@ -22,7 +22,10 @@ reason). Record deliberate deviations under [Deviations](#deviations).
 | `CreateConVar( "ttt_karma", ... )` | `[ConVar( "ttt_karma" )]` | **Same names and defaults.** Server owners copy their configs over |
 | `concommand.Add` | `[ConCmd]` | Same names (`ttt_order_equipment`, `ttt_radio`, ...) |
 | `timer.Simple` / `timer.Create` | `TimeUntil` / `TimeSince` fields checked in `OnUpdate`/`OnFixedUpdate`, or async `Task.Delay` | No timer globals |
-| SWEP (`weapon_tttbase` + `SWEP.Primary.*`) | Weapon component + a `GameResource` holding the SWEP table fields (`Kind`, `CanBuy`, `AutoSpawnable`, `Primary.Damage`, ...) | Keep class names (`weapon_ttt_c4`) as resource/prefab names |
+| SWEP (`weapon_tttbase` + `SWEP.Primary.*`) | Subclass of the engine's `BaseCombatWeapon` + a `GameResource` holding the SWEP table fields (`Kind`, `CanBuy`, `AutoSpawnable`, `Primary.Damage`, ...) | Keep class names (`weapon_ttt_c4`) as resource/prefab names. Viewmodel/world model via `BaseWeaponModel` |
+| Player inventory (`ply:GetWeapons()`, `Give`, `StripWeapons`, slots by `Kind`) | Engine `BaseInventoryComponent` | TTT's one-weapon-per-kind rule goes on top |
+| Player movement (Source `CMoveData`, `ply:SetRunSpeed`) | Engine `PlayerController` (walk, swim, ladder move modes) | Tune speeds, accel, friction, jump, crouch to GMod's |
+| Player spawning (`GM:PlayerSpawn`, `info_player_*`) | Engine `NetworkHelper` + `SpawnPoint` for now | Replaced by TTT's round-driven spawning later |
 | ENT (`entities/entities/*`) | Component on a prefab | Keep class names |
 | Map entities (`ttt_traitor_button`, `ttt_logic_role`, `info_manipulate`, `ttt_map_settings`, ...) and `ttt.fgd` keyvalues | Components with the same names and properties, usable in Hammer | Mappers should recognise every entity |
 | `ent_replace.lua` (CS:S weapon/ammo spawns → TTT) | A map-load pass over spawn markers | Matters if we load GMod/CS maps via mounts |
@@ -32,7 +35,7 @@ reason). Record deliberate deviations under [Deviations](#deviations).
 | `team.*` (TEAM_TERROR, TEAM_SPEC) | A synced spectator flag/state on the player | |
 | `ply:SetPos`, `ply:Spectate( OBS_MODE_ROAMING )` | Player controller + a spectator camera component | `propspec.lua` is prop possession |
 | Source damage (`DMG_BULLET`, `CTakeDamageInfo`) | Our own `DamageInfo` flow, host-applied | Keep the damage-type names |
-| Lag compensation (`ply:LagCompensation( true )`) | **Not provided by s&box.** We build it (rewind hitboxes on the host) | See networking.md |
+| Lag compensation (`ply:LagCompensation( true )`) | Not needed: engine weapons use client hit claims, validated by the host | See networking.md "Shooting" |
 
 ## Planned `Code/` layout
 
@@ -66,11 +69,11 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/cl_disguise.lua` | 51 | client | | todo |
 | `gamemode/cl_equip.lua` | 669 | client | | todo |
 | `gamemode/cl_help.lua` | 292 | client | | todo |
-| `gamemode/cl_hud.lua` | 368 | client | | todo |
+| `gamemode/cl_hud.lua` | 368 | client | `UI/TTTHud.razor`, `UI/InfoPanel.razor` | wip: InfoPaint done; spectator HUD, punch-o-meter, haste timer to come |
 | `gamemode/cl_hudpickup.lua` | 193 | client | | todo |
 | `gamemode/cl_init.lua` | 407 | client | | todo |
-| `gamemode/cl_keys.lua` | 125 | client | | todo |
-| `gamemode/cl_lang.lua` | 401 | client | | todo |
+| `gamemode/cl_keys.lua` | 125 | client | `Player/TTTWeaponSwitch.cs`, `Player/TTTInventory.cs` | wip: slots, wheel, attack-confirm, drop |
+| `gamemode/cl_lang.lua` | 401 | client | `Language/Lang.cs` | wip: TryTranslation, GetParamTranslation |
 | `gamemode/cl_msgstack.lua` | 235 | client | | todo |
 | `gamemode/cl_popups.lua` | 135 | client | | todo |
 | `gamemode/cl_radar.lua` | 314 | client | | todo |
@@ -84,17 +87,17 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/cl_tips.lua` | 281 | client | | todo |
 | `gamemode/cl_transfer.lua` | 62 | client | | todo |
 | `gamemode/cl_voice.lua` | 717 | client | | todo |
-| `gamemode/cl_wepswitch.lua` | 340 | client | | todo |
+| `gamemode/cl_wepswitch.lua` | 340 | client | `Player/TTTWeaponSwitch.cs`, `UI/WeaponSwitchPanel.razor` | wip: role tip colour waits for roles; `ttt_quickslot`, `lastinv` not yet |
 | `gamemode/corpse.lua` | 460 | server | | todo |
 | `gamemode/corpse_shd.lua` | 39 | shared | | todo |
 | `gamemode/ent_replace.lua` | 680 | server | | todo |
 | `gamemode/entity.lua` | 44 | server | | todo |
 | `gamemode/equip_items_shd.lua` | 132 | shared | | todo |
 | `gamemode/gamemsg.lua` | 383 | server | | todo |
-| `gamemode/init.lua` | 960 | server | | todo |
+| `gamemode/init.lua` | 960 | server | `Gamemode/TTTRound.cs` | wip: round state for the HUD only, no round loop |
 | `gamemode/karma.lua` | 372 | server | | todo |
 | `gamemode/lang_shd.lua` | 131 | shared | | todo |
-| `gamemode/player.lua` | 1145 | server | | todo |
+| `gamemode/player.lua` | 1145 | server | `Player/TTTPlayer.cs` | wip: damage scaling, death drop; respawn is a stub |
 | `gamemode/player_ext.lua` | 356 | server | | todo |
 | `gamemode/player_ext_shd.lua` | 246 | shared | | todo |
 | `gamemode/propspec.lua` | 146 | server | | todo |
@@ -105,9 +108,9 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `gamemode/shared.lua` | 254 | shared | | todo |
 | `gamemode/traitor_state.lua` | 176 | server | | todo |
 | `gamemode/util.lua` | 386 | shared | | todo |
-| `gamemode/weaponry.lua` | 516 | server | | todo |
+| `gamemode/weaponry.lua` | 516 | server | `Player/TTTInventory.cs` | wip: pickup rules, DropActiveWeapon |
 | `gamemode/weaponry_shd.lua` | 31 | shared | | todo |
-| `gamemode/lang/*.lua` | | client | | todo |
+| `gamemode/lang/*.lua` | | client | `Localization/en/ttt.json` | wip: keys added as they are used |
 | `gamemode/vgui/*.lua` | | client | | todo |
 
 ### Weapons
@@ -135,13 +138,13 @@ Realm comes from `init.lua`'s `AddCSLuaFile` list.
 | `entities/weapons/weapon_ttt_teleport.lua` | 340 | shared | | todo |
 | `entities/weapons/weapon_ttt_unarmed.lua` | 73 | shared | | todo |
 | `entities/weapons/weapon_ttt_wtester.lua` | 798 | shared | | todo |
-| `entities/weapons/weapon_tttbase.lua` | 695 | shared | | todo |
+| `entities/weapons/weapon_tttbase.lua` | 695 | shared | `Weapons/TTTWeapon.cs` | wip: no ironsights or ViewPunch yet |
 | `entities/weapons/weapon_tttbasegrenade.lua` | 262 | shared | | todo |
 | `entities/weapons/weapon_zm_carry.lua` | 588 | shared | | todo |
 | `entities/weapons/weapon_zm_improvised.lua` | 262 | shared | | todo |
 | `entities/weapons/weapon_zm_mac10.lua` | 53 | shared | | todo |
 | `entities/weapons/weapon_zm_molotov.lua` | 33 | shared | | todo |
-| `entities/weapons/weapon_zm_pistol.lua` | 41 | shared | | todo |
+| `entities/weapons/weapon_zm_pistol.lua` | 41 | shared | `Assets/weapons/weapon_zm_pistol/` | wip |
 | `entities/weapons/weapon_zm_revolver.lua` | 43 | shared | | todo |
 | `entities/weapons/weapon_zm_rifle.lua` | 154 | shared | | todo |
 | `entities/weapons/weapon_zm_shotgun.lua` | 181 | shared | | todo |
@@ -218,7 +221,7 @@ Proposed mapping; confirm each one when the weapon is ported.
 | TTT weapon | Facepunch model | Notes |
 |---|---|---|
 | `weapon_zm_improvised` (crowbar) | `crowbar` | |
-| `weapon_zm_pistol` (pistol) | `usp` | |
+| `weapon_zm_pistol` (pistol) | `usp` | Viewmodel from cloud `facepunch.v_usp` (the content addon one has no animgraph) with cloud `facepunch.v_first_person_arms_human`. Known issue: fingers deform into claws |
 | `weapon_ttt_glock` | `1911` | |
 | `weapon_zm_revolver` (deagle) | `magnum` | |
 | `weapon_zm_mac10` | `mp5` | |
@@ -275,3 +278,11 @@ Record each intentional difference from GMod TTT: what, why, and where.
 
 | What | Why | Where |
 |---|---|---|
+| Hit registration is client-side claims validated by the host, not server traces with lag compensation | The engine's `BaseCombatWeapon` ships it; s&box has no lag compensation. Hardened in `OnValidateShotClaim` | `docs/networking.md` "Shooting", weapon base |
+| Weapon switching and drop use the engine's input actions (Slot1-9, SlotNext/Prev, Drop on G) instead of GMod's `slotN`, `invnext` and Q (`+menu`) binds | Engine input system; same behaviour | `Player/TTTWeaponSwitch.cs`, `Player/TTTInventory.cs` |
+| HUD font is DejaVu Sans, not Tahoma | Tahoma can't be shipped; DejaVu Sans is GMod's own fallback on Linux and is freely licensed. Shipped in `Assets/fonts/` with its licence | `Code/UI/TTTStyle.scss` |
+| Strings live in the engine's `Localization/<lang>/ttt.json`, keyed by the `lang/english.lua` keys | Engine localization instead of Lua tables | `Code/Language/Lang.cs` |
+| `sv_gravity` sets the scene's physics gravity (600) | Scenes default to 850 | `Code/Gamemode/WorldGravity.cs` |
+| A dropped weapon only fails for lack of room when the world is in the way; anything with a rigidbody counts as not-world | Source's `HitWorld` has no direct equivalent | `Player/TTTInventory.cs` |
+| Weapon stats are `[Property]` values on the weapon prefab, not a separate `GameResource` | Proof of concept; the concept map's resource design is still open | `Assets/weapons/` |
+| Dying respawns at once | Stub until rounds and spectating are ported | `Player/TTTPlayer.cs` |

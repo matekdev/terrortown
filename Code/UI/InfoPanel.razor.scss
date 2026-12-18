@@ -1,0 +1,104 @@
+@import "TTTStyle.scss";
+
+// cl_hud.lua: InfoPaint and DrawBg. 250x90 plus the 30px role tab above it, 10px from the bottom-left corner.
+InfoPanel {
+	position: absolute;
+	left: $hud-margin;
+	bottom: $hud-margin;
+	width: 250px;
+	height: 120px;
+	border-radius: 8px;
+	background-color: rgba(0, 0, 10, 0.784); // bg_colors.background_main
+
+	.role {
+		position: absolute;
+		left: 0px;
+		top: 0px;
+		width: 170px; // tw
+		height: 30px; // th
+		border-radius: 8px;
+
+		&.noround { background-color: rgba(100, 100, 100, 0.784); }
+		&.innocent { background-color: rgba(25, 200, 25, 0.784); }
+		&.traitor { background-color: rgba(200, 25, 25, 0.784); }
+		&.detective { background-color: rgba(25, 25, 200, 0.784); }
+	}
+
+	// "TraitorState": size 28, weight 1000, centred on x + margin + 73.
+	.role-text {
+		position: absolute;
+		left: 0px;
+		top: -2px;
+		width: 166px;
+		justify-content: center;
+		text-align: center;
+		font-size: 28px;
+		font-weight: 900;
+		@include shadowed-text;
+	}
+
+	// "TimeLeft": size 24, weight 800, at x + margin + 170, 3px below the tab's top.
+	.time {
+		position: absolute;
+		left: 180px;
+		top: 3px;
+		font-size: 24px;
+		font-weight: 800;
+		@include shadowed-text;
+	}
+
+	// "TabLarge", at x + margin + 165, 8px above the tab.
+	.haste {
+		position: absolute;
+		left: 175px;
+		top: -8px;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	// PaintBar: a background 1px larger all round, then the fill.
+	.bar {
+		position: absolute;
+		left: $hud-margin;
+		width: 230px; // width - margin * 2
+		height: 25px;
+
+		&::before {
+			content: "";
+			position: absolute;
+			left: -1px;
+			top: -1px;
+			right: -1px;
+			bottom: -1px;
+			border-radius: 8px;
+		}
+
+		.fill {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			height: 100%;
+			border-radius: 8px;
+		}
+
+		// "HealthAmmo": size 24, weight 750, right edge at x = bar_width.
+		.value {
+			position: absolute;
+			right: 20px;
+			top: -2px;
+			font-size: 24px;
+			font-weight: 700;
+			@include shadowed-text;
+		}
+	}
+
+	.health {
+		&::before { background-color: rgba(100, 25, 25, 0.871); }
+		.fill { background-color: rgba(200, 50, 50, 0.98); }
+	}
+
+	.ammo {
+		&::before { background-color: rgba(20, 20, 5, 0.871); }
+		.fill { background-color: rgb(205, 155, 0); }
+	}
+}

@@ -32,6 +32,12 @@ names, same feel. Differences come from the engine, not from taste.
 - **s&box is not Unity.** Don't guess APIs. Check, in order: existing code here, `Sandbox.Engine.xml` beside the CLI,
   the engine source (https://github.com/Facepunch/sbox-public), Facepunch's scene-system test project
   (https://github.com/Facepunch/sbox-scenestaging), https://sbox.game/llms.txt (append `.md` to any doc URL).
+- **Use what the engine ships before building our own.** If an engine component covers ~90% of what TTT needs, use
+  it (subclass it, configure it, hook its events) and tune it to match GMod, rather than writing our own. GMod TTT did
+  the same: Source's movement and `weapon_base` underneath, TTT rules on top. Examples: `PlayerController`,
+  `BaseInventoryComponent`, `BaseCombatWeapon`, `BaseWeaponModel`, `NetworkHelper`, `SpawnPoint`, `Prop`,
+  `DamageInfo`, the `Voice` component. Write our own only when the engine's version can't be bent to the original's
+  behaviour, and record why in `docs/porting.md`.
 - **Drive the editor through `sbox-cli`**: `<engine>/bin/managed/sbox-cli.exe`, where `<engine>` is the
   `FACEPUNCH_ENGINE` user env var or Steam's `steamapps/common/sbox`. Never hard-code that path into project files.
   - Instructions: `sbox-cli --skill sbox-cli`. Run it from the repo root so it attaches to *this* project's editor.

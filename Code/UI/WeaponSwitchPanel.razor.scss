@@ -1,0 +1,89 @@
+@import "TTTStyle.scss";
+
+// cl_wepswitch.lua: width 300, height 20, margin 10. Rows sit (height + margin) apart from the bottom of the screen;
+// DrawBarBg pads each one to 309x28, so the last bar ends 16px above the bottom and 15px from the right.
+WeaponSwitchPanel {
+	position: absolute;
+	right: 15px;
+	bottom: 16px;
+	width: 309px;
+	flex-direction: column;
+	gap: 2px;
+
+	&.hidden { display: none; }
+
+	.row {
+		position: relative;
+		width: 309px;
+		height: 28px;
+		flex-shrink: 0;
+	}
+
+	// The colour tip: 8px rounded corner plus (height - 4).
+	.tip {
+		position: absolute;
+		left: 0px;
+		top: 0px;
+		width: 24px;
+		height: 100%;
+		border-radius: 8px 0px 0px 8px;
+	}
+
+	.bg {
+		position: absolute;
+		left: 24px;
+		top: 0px;
+		right: 0px;
+		height: 100%;
+		border-radius: 0px 8px 8px 0px;
+	}
+
+	label {
+		position: absolute;
+		top: 0px;
+		height: 100%;
+		align-items: center;
+	}
+
+	// "Trebuchet22" at x + 4, with a 1px shadow.
+	.slot {
+		left: 7px;
+		font-size: 20px;
+		font-weight: 700;
+		text-shadow: 1px 1px 0px black;
+	}
+
+	// "TimeLeft" at x + 10 + height.
+	.name {
+		left: 34px;
+		font-size: 22px;
+		font-weight: 800;
+	}
+
+	// Right-aligned at ScrW() - margin * 3.
+	.ammo {
+		right: 15px;
+		font-size: 22px;
+		font-weight: 800;
+	}
+
+	// col_active
+	.active {
+		.tip.innocent { background-color: rgb(55, 170, 50); }
+		.tip.traitor { background-color: rgb(180, 50, 40); }
+		.tip.detective { background-color: rgb(50, 60, 180); }
+		.bg { background-color: rgba(20, 20, 20, 0.98); }
+		label { color: white; }
+		.ammo.empty { color: rgb(200, 20, 20); }
+	}
+
+	// col_dark
+	.dark {
+		.tip.innocent { background-color: rgba(60, 160, 50, 0.608); }
+		.tip.traitor { background-color: rgba(160, 50, 60, 0.608); }
+		.tip.detective { background-color: rgba(50, 60, 160, 0.608); }
+		.bg { background-color: rgba(20, 20, 20, 0.784); }
+		label { color: rgba(255, 255, 255, 0.392); }
+		.ammo.empty { color: rgba(200, 20, 20, 0.392); }
+	}
+}

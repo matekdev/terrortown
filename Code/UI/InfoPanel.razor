@@ -1,0 +1,93 @@
+@using Sandbox.UI
+@using TTT.Gamemode
+@using TTT.Language
+@using TTT.Player
+@namespace TTT.UI
+@inherits Panel
+
+@*
+	cl_hud.lua: InfoPaint, the bottom-left panel. Role or round state, time left, health bar, ammo bar.
+*@
+
+<root>
+	<div class="role @RoleClass">
+		<label class="role-text">@RoleText</label>
+	</div>
+
+	@if ( Round.IsValid() && Round.IsHaste && Round.State == RoundState.Active )
+	{
+		<label class="haste">@Lang.TryTranslation( "hastemode" )</label>
+	}
+	<label class="time">@TimeText</label>
+
+	<div class="bar health" style="top: 40px">
+		<div class="fill" style="width: @( HealthFraction * 100f )%"></div>
+		<label class="value">@HealthValue</label>
+	</div>
+
+	@if ( Weapon.IsValid() && Weapon.ClipMaxSize > 0 )
+	{
+		<div class="bar ammo" style="top: 75px">
+			<div class="fill" style="width: @( AmmoFraction * 100f )%"></div>
+			<label class="value">@AmmoText</label>
+		</div>
+	}
+</root>
+
+@code
+{
+	public TTTPlayer Player { get; set; }
+
+	TTTRound Round => TTTRound.Find( Player.IsValid() ? Player.Scene : null );
+
+	BaseCombatWeapon Weapon => Player.IsValid() ? Player.Inventory.ActiveItem as BaseCombatWeapon : null;
+
+	int HealthValue => (int)MathF.Max( 0f, MathF.Ceiling( Player.Health ) );
+
+	float HealthFraction => Player.MaxHealth > 0f ? Math.Clamp( Player.Health / Player.MaxHealth, 0f, 1f ) : 0f;
+
+	float AmmoFraction => Weapon.ClipMaxSize > 0 ? Math.Clamp( Weapon.Clip1 / (float)Weapon.ClipMaxSize, 0f, 1f ) : 0f;
+
+	// string.format( "%i + %02i", ammo_clip, ammo_inv )
+	string AmmoText => $"{Weapon.Clip1} + {Weapon.Ammo1:00}";
+
+	RoundState State => Round.IsValid() ? Round.State : RoundState.Wait;
+
+	/// <summary>
+	/// DrawBg: the tab is coloured by role during a round and grey otherwise. Roles aren't ported yet, so an
+	/// active round shows innocent.
+	/// </summary>
+	string RoleClass => State == RoundState.Active ? "innocent" : "noround";
+
+	/// <summary>
+	/// The role name during a round, the round state otherwise (<c>roundstate_string</c>).
+	/// </summary>
+	string RoleText => State switch
+	{
+		RoundState.Active => Lang.TryTranslation( "innocent" ),
+		RoundState.Prep => Lang.TryTranslation( "round_prep" ),
+		RoundState.Post => Lang.TryTranslation( "round_post" ),
+		_ => Lang.TryTranslation( "round_wait" ),
+	};
+
+	/// <summary>
+	/// util.SimpleTime( t, "%02i:%02i" ). Haste mode and the traitor's real end time come with the round loop.
+	/// </summary>
+	string TimeText
+	{
+		get
+		{
+			var seconds = Round.IsValid() ? (int)Round.TimeLeft : 0;
+			return $"{seconds / 60:00}:{seconds % 60:00}";
+		}
+	}
+
+	protected override int BuildHash()
+	{
+		if ( !Player.IsValid() )
+			return 0;
+
+		var weapon = Weapon;
+		return HashCode.Combine( HealthValue, State, TimeText, weapon, weapon.IsValid() ? weapon.Clip1 : 0, weapon.IsValid() ? weapon.Ammo1 : 0 );
+	}
+}

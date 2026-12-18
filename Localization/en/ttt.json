@@ -1,0 +1,19 @@
+{
+	"traitor": "Traitor",
+	"detective": "Detective",
+	"innocent": "Innocent",
+	"round_wait": "Waiting",
+	"round_prep": "Preparing",
+	"round_active": "In progress",
+	"round_post": "Round over",
+	"overtime": "OVERTIME",
+	"hastemode": "HASTE MODE",
+	"hp_healthy": "Healthy",
+	"hp_hurt": "Hurt",
+	"hp_wounded": "Wounded",
+	"hp_badwnd": "Badly Wounded",
+	"hp_death": "Near Death",
+	"drop_no_room": "You have no room here to drop your weapon!",
+	"ammo_pistol": "9mm ammo",
+	"pistol_name": "Pistol"
+}

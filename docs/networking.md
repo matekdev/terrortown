@@ -19,7 +19,8 @@ always cheat; public play should be on dedicated servers.
 - `NetFlags.HostOnly` on a broadcast means only the host may call it. Use it on every host → clients message.
 - `INetworkVisible.IsVisibleToConnection` decides per connection whether a networked object is transmitted. It is
   our tool against ESP.
-- s&box has **no lag compensation and no general prediction framework**. We write our own (see below).
+- s&box has **no lag compensation and no general prediction framework**. For shooting we don't need one: the
+  engine's `BaseCombatWeapon` uses client-side hit claims (see [Shooting](#shooting)).
 - `*.Server.cs` files are compiled only on dedicated servers (`#if SERVER`) and stripped from the client package.
   A listen-server host doesn't define `SERVER`, so host logic lives in shared files behind `Networking.IsHost`.
   Use `*.Server.cs` for things a client must not even read the code of (anti-cheat heuristics, admin tooling).
@@ -47,21 +48,27 @@ Each exception is documented where it lives.
 
 - **Movement.** Owner-driven via the player controller for responsiveness. The host sanity-checks speed, teleports
   and noclip.
-- **Cosmetic shooting.** The shooter shows muzzle flash, tracer, sound, recoil and the hit effect immediately. The
-  host runs the real trace and applies damage.
+- **Hit registration.** The shooter's client traces its own shots and claims the hits; the host validates each claim
+  and applies the damage (see [Shooting](#shooting)).
 - **Predicted UI.** E.g. the equipment menu greys an item out while the purchase request is in flight. The host's
   answer wins.
 
 ## Shooting
 
-The shooter sends one `[Rpc.Host]` per shot (all pellets in it) with the view origin and direction they fired from.
-The host:
+We use the engine's `BaseCombatWeapon` hit claims (decided 2026-12-18, per the "use what the engine ships" rule).
+The owning client traces against the world it sees, so no lag compensation is needed, and sends the host one
+`ShotClaim` per trigger pull with every pellet that hit. The engine drops malformed claims (NaN, negative damage).
+Everything else in a claim is client-reported, so our weapon base overrides `OnValidateShotClaim` and rejects the
+impossible:
 
-1. checks the weapon in hand, fire rate, ammo, reload state, and that the origin is near the player's eyes and the
-   direction near their view;
-2. rewinds other players' hitboxes to the shooter's view time (our lag compensation, capped at a sane latency);
-3. traces, applies damage (`weapon_tttbase.lua` damage, headshot multipliers, falloff), updates karma;
-4. broadcasts the result for effects that other clients should see.
+1. the weapon is deployed, the shooter is alive, and the claim rate fits the fire rate (`ShotClaim.Sequence` plus
+   arrival time) and ammo;
+2. damage and force match the weapon's own numbers (from `weapon_tttbase.lua` / the SWEP), pellet count matches;
+3. each origin is near the shooter's eyes as the host sees them, each hit is within range and has line of sight;
+4. reject the impossible, forgive the borderline: latency makes honest claims imprecise.
+
+The host then applies TTT damage (headshot multiplier, karma scaling) and updates karma. GMod traces on the server
+with lag compensation instead; this is a deviation, recorded in `docs/porting.md`.
 
 ## Information hiding (the anti-ESP rules)
 

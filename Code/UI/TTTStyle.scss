@@ -1,0 +1,12 @@
+// Shared HUD values from GMod TTT's Lua. Sizes are GMod pixels at 1920x1080; the ScreenPanel scales them.
+
+// GAMEMODE_DEFAULT_UI_FONT is Tahoma, which can't be shipped. DejaVu Sans is the font GMod falls back to on Linux.
+$ttt-font: "DejaVu Sans";
+
+// cl_hud.lua: margin
+$hud-margin: 10px;
+
+// cl_hud.lua: ShadowedText draws the text again 2px down and right in black.
+@mixin shadowed-text {
+	text-shadow: 2px 2px 0px black;
+}

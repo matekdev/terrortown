@@ -1,0 +1,72 @@
+@using Sandbox.UI
+@using TTT.Language
+@using TTT.Player
+@namespace TTT.UI
+@inherits Panel
+
+@*
+	cl_wepswitch.lua: WSWITCH:Draw. One bar per carried weapon in slot order, bottom-right.
+*@
+
+<root class="@( Switcher.IsValid() && Switcher.Show ? "" : "hidden" )">
+	@if ( Switcher.IsValid() && Switcher.Show )
+	{
+		@for ( var i = 0; i < Switcher.Weapons.Count; i++ )
+		{
+			var item = Switcher.Weapons[i];
+			if ( !item.IsValid() )
+				continue;
+
+			var ammo = AmmoText( item, out var empty );
+
+			<div class="row @( i == Switcher.Selected ? "active" : "dark" )">
+				<div class="tip innocent"></div>
+				<div class="bg"></div>
+				<label class="slot">@( item.Slot + 1 )</label>
+				<label class="name">@Lang.TryTranslation( item.DisplayName )</label>
+				@if ( ammo is not null )
+				{
+					<label class="ammo @( empty ? "empty" : "" )">@ammo</label>
+				}
+			</div>
+		}
+	}
+</root>
+
+@code
+{
+	public TTTPlayer Player { get; set; }
+
+	TTTWeaponSwitch Switcher => Player.IsValid() ? Player.WeaponSwitch : null;
+
+	/// <summary>
+	/// WSWITCH:DrawWeapon: "%i + %02i" for weapons with a clip, red when clip and reserve are both empty.
+	/// </summary>
+	static string AmmoText( BaseInventoryItem item, out bool empty )
+	{
+		empty = false;
+		if ( item is not BaseCombatWeapon weapon || weapon.ClipMaxSize <= 0 )
+			return null;
+
+		empty = weapon.Clip1 == 0 && weapon.Ammo1 == 0;
+		return $"{weapon.Clip1} + {weapon.Ammo1:00}";
+	}
+
+	protected override int BuildHash()
+	{
+		var switcher = Switcher;
+		if ( !switcher.IsValid() || !switcher.Show )
+			return 0;
+
+		var hash = HashCode.Combine( switcher.Selected, switcher.Weapons.Count );
+		foreach ( var item in switcher.Weapons )
+		{
+			if ( item is BaseCombatWeapon weapon )
+				hash = HashCode.Combine( hash, weapon, weapon.Clip1, weapon.Ammo1 );
+			else
+				hash = HashCode.Combine( hash, item );
+		}
+
+		return hash;
+	}
+}

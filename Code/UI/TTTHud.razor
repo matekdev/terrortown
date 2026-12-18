@@ -1,0 +1,43 @@
+@using Sandbox.UI
+@using TTT.Player
+@namespace TTT.UI
+@inherits PanelComponent
+
+@*
+	cl_hud.lua: GM:HUDPaint. Each part is its own panel so addons can hide or replace them, as GMod's HUDShouldDraw
+	names do (TTTInfoPanel, TTTWSwitch). Needs a ScreenPanel on the same object.
+*@
+
+<root>
+	@if ( LocalPlayer.IsValid() && LocalPlayer.IsAlive )
+	{
+		<WeaponSwitchPanel Player="@LocalPlayer"></WeaponSwitchPanel>
+		<InfoPanel Player="@LocalPlayer"></InfoPanel>
+	}
+</root>
+
+@code
+{
+	/// <summary>
+	/// The player this client controls, or null while it has none.
+	/// </summary>
+	public TTTPlayer LocalPlayer { get; private set; }
+
+	protected override void OnUpdate()
+	{
+		if ( LocalPlayer.IsValid() && !LocalPlayer.IsProxy )
+			return;
+
+		LocalPlayer = null;
+		foreach ( var player in Scene.GetAllComponents<TTTPlayer>() )
+		{
+			if ( !player.IsProxy && player.Network.Owner == Connection.Local )
+			{
+				LocalPlayer = player;
+				break;
+			}
+		}
+	}
+
+	protected override int BuildHash() => HashCode.Combine( LocalPlayer, LocalPlayer.IsValid() && LocalPlayer.IsAlive );
+}
