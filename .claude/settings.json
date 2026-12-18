@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*sbox-cli.exe --call editor_status)",
+      "Bash(*sbox-cli.exe --call compile_status)",
+      "Bash(*sbox-cli.exe --call read_console *)",
+      "Bash(*sbox-cli.exe --list)",
+      "Bash(*sbox-cli.exe --skill *)",
+      "Bash(pwsh ./scripts/compile-check.ps1*)",
+      "Bash(pwsh ./scripts/fetch-reference.ps1)",
+      "Bash(bash scripts/fetch-reference.sh)",
+      "Read(reference/**)"
+    ]
+  }
+}
